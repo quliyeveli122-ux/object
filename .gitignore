@@ -1,0 +1,40 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+
+# Virtualenvs
+.venv/
+venv/
+env/
+
+# Django
+*.sqlite3
+*.sqlite3-journal
+staticfiles/
+media/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Output
+output/
+*.xlsx
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Celery beat schedule
+celerybeat-schedule
+celerybeat.pid
+
+# Playwright
+ms-playwright/

@@ -1,0 +1,58 @@
+# Three services keep the responsibilities clean:
+#   redis   – Celery broker + result backend
+#   worker  – runs the scrape task (mounts the SQLite + output volumes)
+#   beat    – fires the scrape every 3h (no DB needed; schedule is in-memory)
+#
+# After cloning the repo and creating .env, the only command needed is:
+#   docker compose up -d --build
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  worker:
+    build: .
+    image: estate-scraper:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      SQLITE_PATH: /app/data/db.sqlite3
+      OUTPUT_DIR: /app/output
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - db_data:/app/data
+      - output_data:/app/output
+    command: ["celery", "-A", "estate_scraper", "worker", "-l", "info", "--concurrency=1"]
+
+  beat:
+    # Reuses the image the worker just built, no second build step needed.
+    image: estate-scraper:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      SKIP_MIGRATE: "true"
+    depends_on:
+      redis:
+        condition: service_healthy
+      worker:
+        condition: service_started
+    command: ["celery", "-A", "estate_scraper", "beat", "-l", "info"]
+
+volumes:
+  redis_data:
+  db_data:
+  output_data:

@@ -1,0 +1,34 @@
+.git/
+.gitignore
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Local-only files
+.env
+*.sqlite3
+*.sqlite3-journal
+output/
+ms-playwright/
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Debug scripts (kept in repo for future use but not needed in image)
+scripts/
+
+# Docs / meta
+README.md
+*.md
+
+# Docker itself (no need to copy it into the image)
+Dockerfile
+docker-compose.yml
+.dockerignore
